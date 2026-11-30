@@ -64,6 +64,15 @@ jobs:
             grep -q "Id = \"$id\"" "$catalog"
           done
 
+      - name: Validate canonical game ids
+        shell: bash
+        run: |
+          set -euo pipefail
+          catalog='Assets/_Project/Scripts/Core/MiniGameCatalog.cs'
+          for id in tap_rush color_match stack_it dodge_line coin_catch memory_flip one_tap_jump ball_sort parking_puzzle merge_2048; do
+            grep -q "Id = \"$id\"" "$catalog"
+          done
+
       - name: Validate no obvious secret files
         shell: bash
         run: |
