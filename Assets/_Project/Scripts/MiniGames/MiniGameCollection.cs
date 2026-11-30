@@ -3,6 +3,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// Lightweight playable hub for the first ten MyIndieGame mini-games.
+/// Attach to a Canvas in an otherwise empty Unity scene and press Play.
+/// Uses only built-in Unity UI so the prototype has no package dependencies.
+/// </summary>
 public class MiniGameCollection : MonoBehaviour
 {
     readonly string[] names = { "Tap Rush", "Color Match", "Stack It", "Dodge Line", "Coin Catch", "Memory Flip", "One Tap Jump", "Ball Sort", "Parking Puzzle", "Merge 2048" };
