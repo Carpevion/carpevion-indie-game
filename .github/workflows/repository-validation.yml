@@ -1,0 +1,74 @@
+name: Repository Validation
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  repository-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate repository source layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d Assets
+          test -d Docs
+          test -f README.md
+
+      - name: Report Unity project metadata status
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f ProjectSettings/ProjectVersion.txt && -f Packages/manifest.json ]]; then
+            echo 'Full Unity project metadata is present.'
+          else
+            echo 'Unity project metadata is not included in this repository snapshot.'
+            echo 'Unity Editor/build validation remains a manual build-environment gate.'
+          fi
+
+      - name: Validate shared game architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f Assets/_Project/Scripts/Core/IMiniGame.cs
+          test -f Assets/_Project/Scripts/Core/MiniGameDefinition.cs
+          test -f Assets/_Project/Scripts/Core/MiniGameCatalog.cs
+          test -f Assets/_Project/Scripts/Core/GameCatalog.cs
+          test -f Assets/_Project/Scripts/Core/MiniGameSession.cs
+          test -f Assets/_Project/Scripts/Core/SessionProgress.cs
+          test -f Assets/_Project/Scripts/Core/MiniGameRunner.cs
+
+      - name: Validate all ten game cores
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in \
+            TapRushGame.cs ColorMatchGame.cs StackItGame.cs DodgeLineGame.cs \
+            CoinCatchGame.cs MemoryFlipGame.cs OneTapJumpGame.cs BallSortGame.cs \
+            ParkingPuzzleGame.cs Merge2048Game.cs; do
+            test -f "Assets/_Project/Scripts/MiniGames/$file"
+          done
+
+      - name: Validate canonical game ids
+        shell: bash
+        run: |
+          set -euo pipefail
+          catalog='Assets/_Project/Scripts/Core/MiniGameCatalog.cs'
+          for id in tap_rush color_match stack_it dodge_line coin_catch memory_flip one_tap_jump ball_sort parking_puzzle merge_2048; do
+            grep -q "Id = \"$id\"" "$catalog"
+          done
+
+      - name: Validate no obvious secret files
+        shell: bash
+        run: |
+          set -euo pipefail
+          if find . -type f \( -name '*.p12' -o -name '*.keystore' -o -name '*.jks' \) -not -path './.git/*' | grep -q .; then
+            echo 'Signing material must not be committed.'
+            exit 1
+          fi
