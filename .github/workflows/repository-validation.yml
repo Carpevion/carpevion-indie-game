@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           catalog='Assets/_Project/Scripts/Core/MiniGameCatalog.cs'
-          for id in tap_rush color_match stack_it dodge_line coin_catch memory_flip one_tap_jump ball_sort parking_puzzle merge_2048; do
+          for id in tap-rush color-match stack-it dodge-line coin-catch memory-flip one-tap-jump ball-sort parking-puzzle merge-2048; do
             grep -q "Id = \"$id\"" "$catalog"
           done
 
@@ -69,7 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           catalog='Assets/_Project/Scripts/Core/MiniGameCatalog.cs'
-          for id in tap_rush color_match stack_it dodge_line coin_catch memory_flip one_tap_jump ball_sort parking_puzzle merge_2048; do
+          for id in tap-rush color-match stack-it dodge-line coin-catch memory-flip one-tap-jump ball-sort parking-puzzle merge-2048; do
             grep -q "Id = \"$id\"" "$catalog"
           done
 
